@@ -83,6 +83,7 @@ SDKINC_TCPIP := $(SDKDIR)/include/tcpip
 SDKINC_MOBILE := $(SDKDIR)/include/mobile
 SDKINC_B_APP  := $(SDKDIR)/include/business_app
 SDKINC_DICOM := $(SDKDIR)/include/dicom
+SDKINC_CAN := $(SDKDIR)/include/can
 ifdef ENABLESEC
 SDKINC_FUZZ  := $(SDKDIR)/include/fuzz
 endif
@@ -90,7 +91,7 @@ SDKLIB       := $(SDKDIR)/lib
 SDKBIN       := $(SDKDIR)/bin
 SDKXAM       := $(SDKDIR)/examples
 
-$(SDKLIB) $(SDKINC) $(SDKINC_TCPIP) $(SDKINC_MOBILE) $(SDKINC_B_APP) $(SDKINC_DICOM) $(SDKINC_FUZZ) $(SDKBIN) $(SDKDOC) $(SDKXAM) $(MMT_BASE) $(MMT_DPI) $(MMT_INC) $(MMT_PLUGINS) $(MMT_EXAMS) $(MMT_LIB):
+$(SDKLIB) $(SDKINC) $(SDKINC_TCPIP) $(SDKINC_MOBILE) $(SDKINC_B_APP) $(SDKINC_DICOM) $(SDKINC_CAN) $(SDKINC_FUZZ) $(SDKBIN) $(SDKDOC) $(SDKXAM) $(MMT_BASE) $(MMT_DPI) $(MMT_INC) $(MMT_PLUGINS) $(MMT_EXAMS) $(MMT_LIB):
 	@mkdir -p $@
 
 
@@ -105,6 +106,7 @@ LIBTCPIP    := libmmt_tcpip
 #=> MMT will load libmmt_tcpip, then, libmmt_tmobile
 LIBMOBILE   := libmmt_tmobile
 LIBDICOM    := libmmt_tdicom
+LIBCAN      := libmmt_can
 LIBBAPP     := libmmt_business_app
 LIBEXTRACT  := libmmt_extract
 ifdef ENABLESEC
@@ -132,6 +134,11 @@ LIBDICOM_OBJECTS := \
  $(patsubst %.c,%.o,$(wildcard $(SRCDIR)/mmt_dicom/*.c))
 
 $(LIBDICOM_OBJECTS): CFLAGS +=  -lm -Wno-unused-variable -fPIC
+
+LIBCAN_OBJECTS := \
+ $(patsubst %.c,%.o,$(wildcard $(SRCDIR)/mmt_can/*.c))
+
+$(LIBCAN_OBJECTS): CFLAGS +=  -lm -Wno-unused-variable -fPIC
 
 $(CORE_OBJECTS) $(TCPIP_OBJECTS): CFLAGS += -D_MMT_BUILD_SDK $(patsubst %,-I%,$(SRCINC))
 $(CORE_OBJECTS) $(TCPIP_OBJECTS): CXXFLAGS += -D_MMT_BUILD_SDK $(patsubst %,-I%,$(SRCINC))
@@ -207,6 +214,11 @@ $(SDKLIB)/$(LIBDICOM).a: $(SDKLIB) $(LIBDICOM_OBJECTS)
 	@echo "[ARCHIVE] $(notdir $@)"
 	$(QUIET) $(AR) $@ $(LIBDICOM_OBJECTS)
 
+# CAN
+$(SDKLIB)/$(LIBCAN).a: $(SDKLIB) $(LIBCAN_OBJECTS)
+	@echo "[ARCHIVE] $(notdir $@)"
+	$(QUIET) $(AR) $@ $(LIBCAN_OBJECTS)
+
 #  - - - - - - - -
 #  I N C L U D E S
 #  - - - - - - - -
@@ -226,7 +238,10 @@ SDK_B_APP_HEADERS = $(addprefix $(SDKINC_B_APP)/,$(notdir $(B_APP_HEADERS)))
 DICOM_HEADERS = $(wildcard $(SRCDIR)/mmt_dicom/include/*.h)
 SDK_DICOM_HEADERS = $(addprefix $(SDKINC_DICOM)/,$(notdir $(DICOM_HEADERS)))
 
-includes: $(SDK_HEADERS) $(SDK_TCPIP_HEADERS) $(SDK_MOBILE_HEADERS) $(SDK_B_APP_HEADERS) $(SDK_DICOM_HEADERS)
+CAN_HEADERS = $(wildcard $(SRCDIR)/mmt_can/include/*.h)
+SDK_CAN_HEADERS = $(addprefix $(SDKINC_CAN)/,$(notdir $(CAN_HEADERS)))
+
+includes: $(SDK_HEADERS) $(SDK_TCPIP_HEADERS) $(SDK_MOBILE_HEADERS) $(SDK_B_APP_HEADERS) $(SDK_DICOM_HEADERS) $(SDK_CAN_HEADERS)
 
 ifdef ENABLESEC
 MMT_FUZZ_HEADERS = $(wildcard $(SRCDIR)/mmt_fuzz_engine/*.h)
@@ -254,7 +269,11 @@ $(SDKINC_DICOM)/%.h: $(SRCDIR)/mmt_dicom/include/%.h
 	@echo "[INCLUDE] $(notdir $@)"
 	$(QUIET) cp -f $< $@
 
-$(SDK_HEADERS): $(SDKINC) $(SDKINC_TCPIP) $(SDKINC_MOBILE) $(SDKINC_B_APP) $(SDKINC_DICOM)
+$(SDKINC_CAN)/%.h: $(SRCDIR)/mmt_can/include/%.h
+	@echo "[INCLUDE] $(notdir $@)"
+	$(QUIET) cp -f $< $@
+
+$(SDK_HEADERS): $(SDKINC) $(SDKINC_TCPIP) $(SDKINC_MOBILE) $(SDKINC_B_APP) $(SDKINC_DICOM) $(SDKINC_CAN)
 
 ifdef ENABLESEC
 $(SDKINC_FUZZ)/%.h: $(SRCDIR)/mmt_fuzz_engine/%.h

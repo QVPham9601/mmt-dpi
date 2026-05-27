@@ -19,7 +19,8 @@ libraries: \
 	$(SDKLIB)/$(LIBTCPIP).so \
 	$(SDKLIB)/$(LIBMOBILE).so \
 	$(SDKLIB)/$(LIBBAPP).so \
-	$(SDKLIB)/$(LIBDICOM).so
+	$(SDKLIB)/$(LIBDICOM).so \
+	$(SDKLIB)/$(LIBCAN).so
 ifdef ENABLESEC
 libraries: \
 	$(SDKLIB)/$(LIBFUZZ).so \
@@ -81,3 +82,10 @@ $(SDKLIB)/$(LIBDICOM).so: $(SDKLIB)/$(LIBDICOM).so.$(VERSION)
 $(SDKLIB)/$(LIBDICOM).so.$(VERSION): $(SDKLIB)/$(LIBDICOM).a
 	@echo "[LIBRARY] $(notdir $@)"
 	$(QUIET) $(CXX) $(CXXFLAGS) -shared -o $@ -Wl,--whole-archive $^ -Wl,--no-whole-archive -Wl,--soname=$(LIBDICOM).so
+
+# CAN
+$(SDKLIB)/$(LIBCAN).so: $(SDKLIB)/$(LIBCAN).so.$(VERSION)
+
+$(SDKLIB)/$(LIBCAN).so.$(VERSION): $(SDKLIB)/$(LIBCAN).a
+	@echo "[LIBRARY] $(notdir $@)"
+	$(QUIET) $(CXX) $(CXXFLAGS) -shared -o $@ -Wl,--whole-archive $^ -Wl,--no-whole-archive -Wl,--soname=$(LIBCAN).so
